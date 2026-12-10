@@ -2,12 +2,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { runWithRequestContext } from "./request-context";
 import { logServerExternalRequest, logServerRequest } from "./server-log";
 
-const originalNodeEnv = process.env.NODE_ENV;
 const originalAccessLogs = process.env.ACCESS_LOGS;
 const logTimestamp = "2026-05-08T20:15:00.000Z";
 
 afterEach(() => {
-  process.env.NODE_ENV = originalNodeEnv;
+  vi.unstubAllEnvs();
   restoreEnv("ACCESS_LOGS", originalAccessLogs);
   vi.useRealTimers();
   vi.restoreAllMocks();
@@ -15,7 +14,7 @@ afterEach(() => {
 
 describe("logServerRequest", () => {
   it("logs requests in production by default", () => {
-    process.env.NODE_ENV = "production";
+    vi.stubEnv("NODE_ENV", "production");
     restoreEnv("ACCESS_LOGS", undefined);
     vi.useFakeTimers();
     vi.setSystemTime(new Date(logTimestamp));
@@ -45,7 +44,7 @@ describe("logServerRequest", () => {
   });
 
   it("does not log requests in development by default", () => {
-    process.env.NODE_ENV = "development";
+    vi.stubEnv("NODE_ENV", "development");
     restoreEnv("ACCESS_LOGS", undefined);
     vi.useFakeTimers();
     vi.setSystemTime(new Date(logTimestamp));
@@ -65,7 +64,7 @@ describe("logServerRequest", () => {
   });
 
   it("allows request logging to be disabled explicitly", () => {
-    process.env.NODE_ENV = "production";
+    vi.stubEnv("NODE_ENV", "production");
     process.env.ACCESS_LOGS = "false";
     vi.useFakeTimers();
     vi.setSystemTime(new Date(logTimestamp));
@@ -87,7 +86,7 @@ describe("logServerRequest", () => {
 
 describe("logServerExternalRequest", () => {
   it("logs external requests in production by default", () => {
-    process.env.NODE_ENV = "production";
+    vi.stubEnv("NODE_ENV", "production");
     restoreEnv("ACCESS_LOGS", undefined);
     vi.useFakeTimers();
     vi.setSystemTime(new Date(logTimestamp));
@@ -115,7 +114,7 @@ describe("logServerExternalRequest", () => {
   });
 
   it("includes the active request id in correlated logs", () => {
-    process.env.NODE_ENV = "production";
+    vi.stubEnv("NODE_ENV", "production");
     restoreEnv("ACCESS_LOGS", undefined);
     vi.useFakeTimers();
     vi.setSystemTime(new Date(logTimestamp));
@@ -153,7 +152,7 @@ describe("logServerExternalRequest", () => {
   });
 
   it("does not log external requests when access logs are disabled", () => {
-    process.env.NODE_ENV = "production";
+    vi.stubEnv("NODE_ENV", "production");
     process.env.ACCESS_LOGS = "false";
     vi.useFakeTimers();
     vi.setSystemTime(new Date(logTimestamp));

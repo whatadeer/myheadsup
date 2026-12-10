@@ -157,15 +157,19 @@ function sortProjectOverrides<
 export function parseSourceQuery(value: string): ParsedSourceQuery {
   const lines = toLogicalSourceQueryLines(value);
 
-  if (!lines.length) {
+  const [rootLine] = lines;
+
+  if (rootLine === undefined) {
     throw new Error("Enter a saved source query or choose a group or project.");
   }
 
-  const rootMatch = /^Add\s+(Source|Group|Project)\s+(.+)$/i.exec(lines[0]);
+  const rootMatch = /^Add\s+(Source|Group|Project)\s+(.+)$/i.exec(rootLine);
 
   if (!rootMatch) {
     throw new Error('Saved source queries must start with "Add Group ...", "Add Project ...", or "Add Source ...".');
   }
+
+  const [, rootKind = "", rootReference = ""] = rootMatch;
 
   const exclusionMap = new Map<string, ParsedSourceReference>();
   const projectJiraOverrideMap = new Map<string, ParsedProjectJiraOverride>();
@@ -259,8 +263,9 @@ export function parseSourceQuery(value: string): ParsedSourceQuery {
     const exclusionMatch = /^Without\s+(Group|Groups|Project|Projects)\s+(.+)$/i.exec(line);
 
     if (exclusionMatch) {
-      const kind = exclusionMatch[1].toLowerCase().startsWith("group") ? "group" : "project";
-      const references = exclusionMatch[2]
+      const [, exclusionKind = "", exclusionReferences = ""] = exclusionMatch;
+      const kind = exclusionKind.toLowerCase().startsWith("group") ? "group" : "project";
+      const references = exclusionReferences
         .split(",")
         .map((reference) => reference.trim())
         .filter(Boolean);
@@ -282,8 +287,8 @@ export function parseSourceQuery(value: string): ParsedSourceQuery {
   }
 
   return {
-    kind: rootMatch[1].toLowerCase() as QuerySourceKind,
-    reference: rootMatch[2].trim(),
+    kind: rootKind.toLowerCase() as QuerySourceKind,
+    reference: rootReference.trim(),
     exclusions: sortSourceReferences([...exclusionMap.values()].map((source, index) => ({
       ...source,
       gitlabId: index,

@@ -44,6 +44,7 @@ describe("store undo helpers", () => {
     await store.addSource(sampleSource);
 
     const [createdSource] = await store.readSources();
+    if (!createdSource) throw new Error("Expected the added source to be saved.");
     await store.removeSource(createdSource.id);
 
     expect(await store.readSources()).toHaveLength(0);
@@ -81,6 +82,7 @@ describe("store undo helpers", () => {
     await store.addSource(sampleSource);
 
     const [createdSource] = await store.readSources();
+    if (!createdSource) throw new Error("Expected the added source to be saved.");
     await store.removeSource(createdSource.id);
     await store.discardLastRemovedSource();
 

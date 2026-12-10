@@ -567,7 +567,7 @@ function haveSameProjectJiraOverrides(
     left.every((override, index) => {
       const otherOverride = right[index];
       return (
-        Boolean(otherOverride) &&
+        otherOverride !== undefined &&
         override.gitlabProjectId === otherOverride.gitlabProjectId &&
         override.projectReference === otherOverride.projectReference &&
         haveSameJiraProjectKeys(override.jiraProjectKeys, otherOverride.jiraProjectKeys)
@@ -585,7 +585,7 @@ function haveSameProjectSonarOverrides(
     left.every((override, index) => {
       const otherOverride = right[index];
       return (
-        Boolean(otherOverride) &&
+        otherOverride !== undefined &&
         override.gitlabProjectId === otherOverride.gitlabProjectId &&
         override.projectReference === otherOverride.projectReference &&
         override.sonarProjectKey === otherOverride.sonarProjectKey
@@ -600,7 +600,7 @@ function haveSameExclusions(left: SavedSourceExclusion[], right: SavedSourceExcl
     left.every((source, index) => {
       const otherSource = right[index];
       return (
-        Boolean(otherSource) &&
+        otherSource !== undefined &&
         sameSourceReference(source, otherSource) &&
         source.reference === otherSource.reference &&
         source.name === otherSource.name &&

@@ -36,7 +36,7 @@ export function summarizeDependencyVulnerabilities(
 
       const severities = new Set(
         [...updateText.matchAll(bracketTagPattern)]
-          .map((match) => normalizeSeverity(match[1]))
+          .map((match) => normalizeSeverity(match[1] ?? ""))
           .filter((severity): severity is string => Boolean(severity)),
       );
 
@@ -60,11 +60,11 @@ export function summarizeDependencyVulnerabilities(
     }
   }
 
-  if (!totalCount) {
+  const sourceIssue = dashboardIssues[0];
+
+  if (!totalCount || !sourceIssue) {
     return null;
   }
-
-  const sourceIssue = dashboardIssues[0];
 
   return {
     totalCount,

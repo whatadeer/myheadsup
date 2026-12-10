@@ -14,12 +14,12 @@ function deferred<T>() {
 describe("createConcurrencyLimiter", () => {
   it("never runs more than the limit at once and runs queued tasks in order", async () => {
     const runWithLimit = createConcurrencyLimiter(2);
-    const gates = [deferred<void>(), deferred<void>(), deferred<void>(), deferred<void>()];
+    const gates = [deferred<void>(), deferred<void>(), deferred<void>(), deferred<void>()] as const;
     const started: number[] = [];
     let active = 0;
     let peak = 0;
 
-    const results = gates.map((gate, index) =>
+    const results = [...gates].map((gate, index) =>
       runWithLimit(async () => {
         started.push(index);
         active += 1;

@@ -457,8 +457,10 @@ export async function resolveSourceSelection(
     matchesReference(suggestion, normalizedReference),
   );
 
-  if (exactMatches.length === 1) {
-    return exactMatches[0];
+  const [onlyExactMatch] = exactMatches;
+
+  if (exactMatches.length === 1 && onlyExactMatch) {
+    return onlyExactMatch;
   }
 
   if (exactMatches.length > 1) {
